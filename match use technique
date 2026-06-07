@@ -1,0 +1,40 @@
+#pip install pdfplumber scikit-learn
+import pdfplumber
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+# Read PDF Resume
+with pdfplumber.open("resume.pdf") as pdf:
+    resume_text = ""
+
+    for page in pdf.pages:
+        text = page.extract_text()
+        if text:
+            resume_text += text
+
+# Job Description
+job_description = """
+Python
+Machine Learning
+SQL
+Linux
+Data Analysis
+Data Visualization
+Data Science  
+networking
+
+"""
+
+# Convert to vectors
+documents = [job_description, resume_text]
+
+vectorizer = TfidfVectorizer()
+tfidf_matrix = vectorizer.fit_transform(documents)
+
+# Calculate similarity
+similarity = cosine_similarity(tfidf_matrix[0], tfidf_matrix[1])
+
+# Convert to percentage
+score = similarity[0][0] * 100
+
+print(f"Resume Match Score: {score:.2f}%")
