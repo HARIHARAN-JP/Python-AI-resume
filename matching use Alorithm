@@ -1,0 +1,61 @@
+import pdfplumber
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+
+# ---------------------------
+# Training Data
+# ---------------------------
+data = {
+    'python_skill':[1,1,0,1,0,1],
+    'sql_skill':[1,0,1,1,0,1],
+    'linux_skill':[1,0,0,1,0,1],
+    'selected':[1,0,0,1,0,1]
+}
+
+df = pd.DataFrame(data)
+
+X = df[['python_skill','sql_skill','linux_skill']]
+y = df['selected']
+
+model = LogisticRegression()
+model.fit(X, y)
+
+# ---------------------------
+# Read Resume PDF
+# ---------------------------
+resume_text = ""
+
+with pdfplumber.open("resume.pdf") as pdf:
+    for page in pdf.pages:
+        text = page.extract_text()
+        if text:
+            resume_text += text
+
+resume_text = resume_text.lower()
+
+# ---------------------------
+# Skill Extraction
+# ---------------------------
+python_skill = 1 if "python" in resume_text else 0
+networking_skill = 1 if "networking" in resume_text else 0
+linux_skill = 1 if "linux" in resume_text else 0
+
+candidate = [[python_skill, networking_skill, linux_skill]]
+
+# ---------------------------
+# Prediction
+# ---------------------------
+prediction = model.predict(candidate)
+probability = model.predict_proba(candidate)
+
+print("Python Skill:", python_skill)
+print("CCNA Skill:", networking_skill)
+print("Linux Skill:", linux_skill)
+
+if prediction[0] == 1:
+    print("Candidate Selected")
+else:
+    print("Candidate Not Selected")
+
+print("Selection Probability:",
+      round(probability[0][1] * 100, 2), "%")
